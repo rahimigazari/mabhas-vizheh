@@ -1,0 +1,113 @@
+try:
+    f = open("data.log", "r", encoding="utf-8")
+    lines = f.readlines()
+    f.close()
+except:
+    print("File data.log not found.")
+    exit()
+
+errors = []
+error_days = {}
+line_num = 1
+
+for line in lines:
+    line = line.strip()
+    if line == "":
+        line_num = line_num + 1
+        continue
+        
+    parts = line.split(" ", 3)
+    if len(parts) < 4:
+        print("Warning: bad format in line", line_num)
+        line_num = line_num + 1
+        continue
+        
+    date = parts[0]
+    time = parts[1]
+    log_type = parts[2]
+    msg = parts[3]
+    
+    if log_type != "ERROR" and log_type != "INFO" and log_type != "WARNING":
+        print("Warning: wrong type in line", line_num)
+        line_num = line_num + 1
+        continue
+        
+    if log_type == "ERROR":
+        errors.append(line)
+        if date not in error_days:
+            error_days[date] = 0
+        error_days[date] = error_days[date] + 1
+        
+    line_num = line_num + 1
+
+try:
+    f = open("Error.log", "w", encoding="utf-8")
+    for err in errors:
+        f.write(err + "\n")
+    f.close()
+except:
+    print("Error saving file.")
+
+while True:
+    print("\n--- Log Menu ---")
+    print("1. Show total errors")
+    print("2. Show logs by date")
+    print("3. Day with most errors")
+    print("4. Exit")
+    
+    choice = input("Choose an option: ")
+    
+    if choice == "1":
+        print("Total errors:", len(errors))
+        print("All errors saved in Error.log")
+        
+    elif choice == "2":
+        target_date = input("Enter date (example 2024-11-19): ")
+        found = False
+        err_count = 0
+        info_count = 0
+        warn_count = 0
+        total = 0
+        
+        print("Logs for", target_date, ":")
+        for line in lines:
+            parts = line.strip().split(" ", 3)
+            if len(parts) == 4 and parts[0] == target_date:
+                t = parts[2]
+                if t == "ERROR" or t == "INFO" or t == "WARNING":
+                    print(line.strip())
+                    found = True
+                    total = total + 1
+                    if t == "ERROR":
+                        err_count = err_count + 1
+                    elif t == "INFO":
+                        info_count = info_count + 1
+                    elif t == "WARNING":
+                        warn_count = warn_count + 1
+                        
+        if found:
+            print("\nTotal logs:", total)
+            print("ERROR:", err_count)
+            print("INFO:", info_count)
+            print("WARNING:", warn_count)
+        else:
+            print("No logs found for this date.")
+            
+    elif choice == "3":
+        if len(error_days) > 0:
+            max_err = 0
+            for d in error_days:
+                if error_days[d] > max_err:
+                    max_err = error_days[d]
+                    
+            print("Day with most errors:")
+            for d in error_days:
+                if error_days[d] == max_err:
+                    print("Date:", d)
+                    print("Errors:", error_days[d])
+        else:
+            print("No errors found.")
+            
+    elif choice == "4":
+        print("Program ended.")
+        break
