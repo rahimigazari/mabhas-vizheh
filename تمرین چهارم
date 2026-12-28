@@ -1,0 +1,60 @@
+students = []
+n = int(input("tedad daneshjoo: "))
+
+for i in range(n):
+    esm = input("name: ")
+    famil = input("family: ")
+    c = int(input("tedad dars: "))
+    
+    majmoo = 0
+    vahed_kol = 0
+    for j in range(c):
+        nomre = float(input("nomre: "))
+        vahed = int(input("vahed: "))
+        majmoo = majmoo + (nomre * vahed)
+        vahed_kol = vahed_kol + vahed
+        
+    moadel = majmoo / vahed_kol
+    students.append([esm, famil, moadel])
+
+while True:
+    print("1. chap bar asas moadel")
+    print("2. bishtarin va kamtarin moadel")
+    print("3. moadel hame")
+    print("4. mashrooti ha")
+    print("0. khorooj")
+    
+    entekhab = input("entekhab konid: ")
+    
+    if entekhab == "1":
+        for i in range(len(students)):
+            for j in range(i + 1, len(students)):
+                if students[i][2] < students[j][2]:
+                    temp = students[i]
+                    students[i] = students[j]
+                    students[j] = temp
+        for s in students:
+            print(s[1], round(s[2], 2))
+            
+    elif entekhab == "2":
+        max_s = students[0]
+        min_s = students[0]
+        for s in students:
+            if s[2] > max_s[2]:
+                max_s = s
+            if s[2] < min_s[2]:
+                min_s = s
+        print("bishtarin:", max_s[1], round(max_s[2], 2))
+        print("kamtarin:", min_s[1], round(min_s[2], 2))
+        
+    elif entekhab == "3":
+        for s in students:
+            print(s[0], s[1], round(s[2], 2))
+            
+    elif entekhab == "4":
+        for s in students:
+            if s[2] < 12:
+                print(s[0], s[1], round(s[2], 2))
+                
+    elif entekhab == "0":
+        break
