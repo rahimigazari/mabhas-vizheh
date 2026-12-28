@@ -1,0 +1,40 @@
+file_name = "notes.txt"
+
+while True:
+    print("\n1. Add note")
+    print("2. Show notes")
+    print("3. Exit")
+    
+    choice = input("Choice: ")
+    
+    if choice == "1":
+        text = input("Note: ")
+        if text != "":
+            f = open(file_name, "a", encoding="utf-8")
+            f.write(text + "\n")
+            f.close()
+            print("Saved.")
+            
+    elif choice == "2":
+        try:
+            f = open(file_name, "r", encoding="utf-8")
+            lines = f.readlines()
+            f.close()
+            
+            if len(lines) == 0:
+                print("No notes yet.")
+            else:
+                num = 1
+                for line in lines:
+                    clean_line = line.strip()
+                    if clean_line != "":
+                        print(num, ".", clean_line)
+                        num = num + 1
+        except:
+            print("No notes yet.")
+            
+    elif choice == "3":
+        break
+        
+    else:
+        print("Wrong choice.")
