@@ -1,0 +1,105 @@
+from datetime import datetime
+
+logins = []
+n = int(input("Number of logins: "))
+
+for i in range(n):
+    time_text = input("Time (YYYY-MM-DD HH:MM): ")
+    user = input("Username: ")
+    dt = datetime.strptime(time_text, "%Y-%m-%d %H:%M")
+    logins.append([dt, user])
+
+while True:
+    print("\n1. Logins per user each day")
+    print("2. Unique users each day")
+    print("3. Users with only one login")
+    print("4. Time gaps (more than 3 logins)")
+    print("0. Exit")
+    
+    choice = input("Choice: ")
+    
+    if choice == "1":
+        days = []
+        for item in logins:
+            d = item[0].date()
+            if d not in days:
+                days.append(d)
+        days.sort()
+        
+        for d in days:
+            print("Date:", d)
+            counts = {}
+            for item in logins:
+                if item[0].date() == d:
+                    u = item[1]
+                    if u in counts:
+                        counts[u] = counts[u] + 1
+                    else:
+                        counts[u] = 1
+            for u in counts:
+                print(u, ":", counts[u])
+                
+    elif choice == "2":
+        days = []
+        for item in logins:
+            d = item[0].date()
+            if d not in days:
+                days.append(d)
+        days.sort()
+        
+        for d in days:
+            users = []
+            for item in logins:
+                if item[0].date() == d and item[1] not in users:
+                    users.append(item[1])
+            print(d, "->", len(users), "users:", users)
+            
+    elif choice == "3":
+        counts = {}
+        for item in logins:
+            u = item[1]
+            if u in counts:
+                counts[u] = counts[u] + 1
+            else:
+                counts[u] = 1
+        
+        single_users = []
+        for u in counts:
+            if counts[u] == 1:
+                single_users.append(u)
+        print("Single login users:", single_users)
+        
+    elif choice == "4":
+        days = []
+        for item in logins:
+            d = item[0].date()
+            if d not in days:
+                days.append(d)
+        days.sort()
+        
+        found = False
+        for d in days:
+            user_times = {}
+            for item in logins:
+                if item[0].date() == d:
+                    u = item[1]
+                    if u not in user_times:
+                        user_times[u] = []
+                    user_times[u].append(item[0])
+            
+            for u in user_times:
+                times = user_times[u]
+                if len(times) > 3:
+                    found = True
+                    times.sort()
+                    print(d, "-", u, "logged in", len(times), "times:")
+                    for i in range(len(times) - 1):
+                        t1 = times[i]
+                        t2 = times[i + 1]
+                        diff = t2 - t1
+                        print(t1.strftime("%H:%M"), "to", t2.strftime("%H:%M"), "-> gap:", diff)
+        if not found:
+            print("No user logged in more than 3 times in a day")
+            
+    elif choice == "0":
+        break
